@@ -1322,6 +1322,55 @@
     ctx.restore();
   }
 
+  function drawSequenceGuide() {
+    if (state !== "playing") return;
+    const activeCount = relays.filter((r) => r.lit).length;
+
+    ctx.save();
+    // Highlight the next required relay station in sequence with a pulsing ring
+    if (activeCount < relays.length) {
+      const target = relays[activeCount];
+      const pulse = 1 + Math.sin(elapsed * 5.5) * 0.14;
+      ctx.strokeStyle = "rgba(56, 232, 255, 0.72)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.arc(target.x, target.y, (target.radius + 14) * pulse, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#38e8ff";
+      ctx.font = "800 10px 'Segoe UI', system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("NEXT", target.x, target.y - target.radius - 16);
+    }
+
+    // Simple guided training banner for Level 1
+    if (levelIndex === 0) {
+      const msg =
+        activeCount === 0
+          ? "STEP 1: ALIGN TX BEAM INTO R-01"
+          : rxCharge > 0
+            ? "HOLDING LINK — RX CHARGING TO 100%"
+            : "STEP 2: TAP R-01 (OR PRESS E) TO AIM RIGHT AT RX →";
+
+      ctx.fillStyle = "rgba(5, 18, 38, 0.86)";
+      ctx.strokeStyle = "rgba(56, 232, 255, 0.55)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(VW * 0.5 - 220, 102, 440, 34, 999);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#eaf6ff";
+      ctx.font = "700 13px 'Segoe UI', system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(msg, VW * 0.5, 119);
+    }
+    ctx.restore();
+  }
+
   function render() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const rect = canvas.getBoundingClientRect();
@@ -1342,6 +1391,7 @@
     drawTX();
     drawRX();
     drawRelays();
+    drawSequenceGuide();
     drawPlayer();
     drawParticles();
 
