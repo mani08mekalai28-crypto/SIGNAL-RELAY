@@ -19,8 +19,11 @@
   const rxChargeText = document.getElementById("rx-charge-text");
 
   const overlayStart = document.getElementById("overlay-start");
+  const overlayInstructions = document.getElementById("overlay-instructions");
+  const overlayLevels = document.getElementById("overlay-levels");
   const overlayClear = document.getElementById("overlay-clear");
   const overlayEnd = document.getElementById("overlay-end");
+  const levelGrid = document.getElementById("level-grid");
 
   const clearTitle = document.getElementById("clear-title");
   const clearTime = document.getElementById("clear-time");
@@ -34,6 +37,11 @@
   const endScore = document.getElementById("end-score");
 
   const btnStart = document.getElementById("btn-start");
+  const btnLevels = document.getElementById("btn-levels");
+  const btnInstructions = document.getElementById("btn-instructions");
+  const btnMenuSound = document.getElementById("btn-menu-sound");
+  const btnInstBack = document.getElementById("btn-inst-back");
+  const btnLevelsBack = document.getElementById("btn-levels-back");
   const btnNext = document.getElementById("btn-next");
   const btnRetry = document.getElementById("btn-retry");
   const btnReset = document.getElementById("btn-reset");
@@ -263,8 +271,35 @@
 
   function showOverlay(which) {
     overlayStart.classList.toggle("active", which === "start");
+    overlayInstructions.classList.toggle("active", which === "instructions");
+    overlayLevels.classList.toggle("active", which === "levels");
     overlayClear.classList.toggle("active", which === "clear");
     overlayEnd.classList.toggle("active", which === "end");
+  }
+
+  function syncMuteUI() {
+    btnMute.textContent = sfx.muted ? "🔇" : "🔊";
+    if (btnMenuSound) {
+      btnMenuSound.textContent = sfx.muted ? "SOUND: OFF" : "SOUND: ON";
+    }
+  }
+
+  function buildLevelGrid() {
+    levelGrid.innerHTML = "";
+    LEVELS.forEach((lvl, idx) => {
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = "level-tile";
+      tile.innerHTML = `<span class="lvl-num">SECTOR ${String(idx + 1).padStart(2, "0")}</span><span class="lvl-name">${lvl.name}</span>`;
+      tile.addEventListener("click", () => {
+        sfx.unlock();
+        score = 0;
+        loadLevel(idx);
+        state = "playing";
+        showOverlay(null);
+      });
+      levelGrid.appendChild(tile);
+    });
   }
 
   function loadLevel(idx) {
@@ -994,6 +1029,32 @@
     showOverlay(null);
   });
 
+  btnLevels.addEventListener("click", () => {
+    sfx.unlock();
+    showOverlay("levels");
+  });
+
+  btnInstructions.addEventListener("click", () => {
+    sfx.unlock();
+    showOverlay("instructions");
+  });
+
+  btnInstBack.addEventListener("click", () => {
+    sfx.unlock();
+    showOverlay("start");
+  });
+
+  btnLevelsBack.addEventListener("click", () => {
+    sfx.unlock();
+    showOverlay("start");
+  });
+
+  btnMenuSound.addEventListener("click", () => {
+    sfx.unlock();
+    sfx.muted = !sfx.muted;
+    syncMuteUI();
+  });
+
   btnNext.addEventListener("click", () => {
     sfx.unlock();
     loadLevel(levelIndex + 1);
@@ -1021,7 +1082,7 @@
   btnMute.addEventListener("click", () => {
     sfx.unlock();
     sfx.muted = !sfx.muted;
-    btnMute.textContent = sfx.muted ? "🔇" : "🔊";
+    syncMuteUI();
   });
 
   window.addEventListener("keydown", (e) => {
@@ -1030,7 +1091,7 @@
       loadLevel(levelIndex);
     } else if (key === "m") {
       sfx.muted = !sfx.muted;
-      btnMute.textContent = sfx.muted ? "🔇" : "🔊";
+      syncMuteUI();
     } else if (key === "enter" || key === " ") {
       if (state === "start") btnStart.click();
       else if (state === "clear") btnNext.click();
@@ -1041,6 +1102,8 @@
   window.addEventListener("resize", resize);
 
   // Init
+  buildLevelGrid();
+  syncMuteUI();
   resize();
   loadLevel(0);
   showOverlay("start");
