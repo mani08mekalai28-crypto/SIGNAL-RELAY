@@ -665,11 +665,38 @@
       }
     }
 
-    // Patrol jammers
+    // Patrol moving blockers / jammer drones & check player collision
+    const PLAYER_RADIUS = 14;
     for (const j of jammers) {
       const t = (Math.sin(elapsed * j.speed + j.phase) + 1) * 0.5;
       j.x = j.ax + (j.bx - j.ax) * t;
       j.y = j.ay + (j.by - j.ay) * t;
+
+      if (state === "playing") {
+        const dx = player.x - j.x;
+        const dy = player.y - j.y;
+        const dist = Math.hypot(dx, dy);
+        const minDist = j.r + PLAYER_RADIUS;
+        if (dist < minDist) {
+          // Push player cleanly outside the blocker to prevent sticking
+          const nx = dist > 0.001 ? dx / dist : 1;
+          const ny = dist > 0.001 ? dy / dist : 0;
+          player.x = Math.max(28, Math.min(VW - 28, j.x + nx * (minDist + 6)));
+          player.y = Math.max(28, Math.min(VH - 28, j.y + ny * (minDist + 6)));
+          player.tx = player.x;
+          player.ty = player.y;
+          player.vx = nx * 160;
+          player.vy = ny * 160;
+
+          if (jammerCooldown <= 0) {
+            jammerCooldown = 0.65;
+            if (timeLimit > 0) timeLeft = Math.max(0, timeLeft - 3.5);
+            sfx.hitJammer();
+            spawnParticles(player.x, player.y, "#ff5c7c", 14, 150);
+            showToast("BLOCKER HIT!");
+          }
+        }
+      }
     }
 
     // Particles
