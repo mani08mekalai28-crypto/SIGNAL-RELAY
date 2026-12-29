@@ -604,7 +604,8 @@
 
   function drawGrid() {
     ctx.save();
-    ctx.strokeStyle = "rgba(56, 232, 255, 0.065)";
+    // Subtle blueprint grid
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.07)";
     ctx.lineWidth = 1;
     const step = 40;
     for (let x = 0; x <= VW; x += step) {
@@ -620,16 +621,64 @@
       ctx.stroke();
     }
 
-    // Subtle border frame
-    ctx.strokeStyle = "rgba(56, 232, 255, 0.22)";
+    // Animated ambient sci-fi signal circuits
+    const traces = [
+      [[12, 92], [180, 92], [220, 52], [440, 52]],
+      [[VW - 12, 110], [820, 110], [780, 70], [600, 70]],
+      [[12, 528], [160, 528], [200, 568], [420, 568]],
+      [[VW - 12, 510], [810, 510], [760, 560], [560, 560]]
+    ];
+    for (let i = 0; i < traces.length; i++) {
+      const pts = traces[i];
+      ctx.strokeStyle = "rgba(37, 99, 235, 0.28)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]);
+      ctx.stroke();
+
+      // Traveling neon pulse along each circuit trace
+      ctx.strokeStyle = "rgba(56, 232, 255, 0.72)";
+      ctx.lineWidth = 2.5;
+      ctx.shadowColor = "#38e8ff";
+      ctx.shadowBlur = 10;
+      ctx.setLineDash([28, 320]);
+      ctx.lineDashOffset = -(elapsed * (70 + i * 16) + i * 95);
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.shadowBlur = 0;
+
+      // Circuit terminal node dot
+      const end = pts[pts.length - 1];
+      ctx.fillStyle = "rgba(56, 232, 255, 0.55)";
+      ctx.beginPath();
+      ctx.arc(end[0], end[1], 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Subtle floating data dust particles
+    for (let i = 0; i < 18; i++) {
+      const px = ((i * 173 + elapsed * (8 + (i % 4) * 4)) % (VW - 40)) + 20;
+      const py = ((i * 97 + Math.sin(elapsed * 0.7 + i) * 18) % (VH - 40)) + 20;
+      ctx.fillStyle = i % 2 === 0 ? "rgba(56, 232, 255, 0.25)" : "rgba(59, 130, 246, 0.28)";
+      ctx.beginPath();
+      ctx.arc(px, py, (i % 3) + 1.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Outer neon border frame
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.34)";
     ctx.lineWidth = 2;
     ctx.strokeRect(12, 12, VW - 24, VH - 24);
 
     // Watermark label
-    ctx.fillStyle = "rgba(56, 232, 255, 0.06)";
-    ctx.font = "800 54px 'Segoe UI', system-ui, sans-serif";
+    ctx.fillStyle = "rgba(56, 232, 255, 0.065)";
+    ctx.font = "900 56px 'Segoe UI', system-ui, sans-serif";
     ctx.textAlign = "right";
-    ctx.fillText("G0646", VW - 28, VH - 28);
+    ctx.fillText("G0646", VW - 28, VH - 26);
     ctx.restore();
   }
 
