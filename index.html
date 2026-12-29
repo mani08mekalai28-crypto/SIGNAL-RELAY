@@ -61,16 +61,32 @@
 
       <!-- Instructions Overlay -->
       <section id="overlay-instructions" class="overlay">
-        <div class="panel">
-          <div class="eyebrow">FIELD MANUAL</div>
+        <div class="panel instructions-panel">
+          <div class="eyebrow">FIELD MANUAL // G0646</div>
           <h2>INSTRUCTIONS</h2>
-          <ul class="instructions-list">
-            <li><strong class="tx-tag">TX</strong> emits a continuous blue neon signal beam.</li>
-            <li><strong>Tap / Click</strong> any relay tower to rotate it 45° clockwise (right-click or <code>Shift</code>+click for counter-clockwise).</li>
-            <li>Pass through every glowing <strong>Data Ring</strong> when present in the sector.</li>
-            <li>Avoid <strong>Jammer Drones</strong> — hitting them drains Signal Integrity.</li>
-            <li>Connect the beam to <strong class="rx-tag">RX</strong> and hold until lock reaches 100%.</li>
-          </ul>
+          <p class="inst-lead">
+            Activate relay stations in a meaningful sequence from
+            <strong class="tx-tag">TX</strong> to <strong class="rx-tag">RX</strong>
+            to restore the orbital signal circuit.
+          </p>
+          <div class="inst-grid">
+            <div class="inst-card">
+              <h3>MOVEMENT &amp; AIMING</h3>
+              <p>Move your cursor or tap directly on any relay node across the sector grid to target it.</p>
+            </div>
+            <div class="inst-card">
+              <h3>CONTROLS</h3>
+              <p><strong>Tap / Click</strong> rotates 45° clockwise. <strong>Right-click</strong> or <code>Shift</code>+click rotates counter-clockwise. Press <code>R</code> to reset, <code>M</code> for audio.</p>
+            </div>
+            <div class="inst-card">
+              <h3>OBSTACLES</h3>
+              <p>Avoid <strong>red walls</strong> that block the beam and patrolling <strong>Jammer Drones</strong> that drain Signal Integrity on contact.</p>
+            </div>
+            <div class="inst-card">
+              <h3>WINNING CONDITIONS</h3>
+              <p>Chain the beam through every required <strong>Data Ring</strong> and lock onto <strong class="rx-tag">RX</strong> until charge reaches <strong>100%</strong> before Integrity hits zero.</p>
+            </div>
+          </div>
           <button id="btn-inst-back" class="primary-btn" type="button">BACK TO MENU</button>
         </div>
       </section>

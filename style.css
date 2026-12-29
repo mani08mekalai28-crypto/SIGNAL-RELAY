@@ -413,35 +413,59 @@ body::after {
   width: 100%;
 }
 
-.instructions-list {
-  list-style: none;
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 14px 0 22px;
-  font-size: 0.88rem;
+.instructions-panel {
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.inst-lead {
+  font-size: 0.9rem;
   line-height: 1.45;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+.inst-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.inst-card {
+  background: rgba(6, 16, 36, 0.8);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 13px;
+}
+
+.inst-card h3 {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--cyan);
+  margin-bottom: 6px;
+}
+
+.inst-card p {
+  font-size: 0.8rem;
+  line-height: 1.42;
   color: var(--muted);
 }
 
-.instructions-list li {
-  padding-left: 16px;
-  position: relative;
-}
-
-.instructions-list li::before {
-  content: "▸";
-  position: absolute;
-  left: 0;
-  color: var(--cyan);
-}
-
-.instructions-list code {
+.inst-card code {
   color: var(--cyan);
   background: rgba(56, 232, 255, 0.1);
   padding: 1px 5px;
   border-radius: 4px;
+}
+
+@media (max-width: 520px) {
+  .inst-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .level-grid {
