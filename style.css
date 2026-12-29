@@ -398,6 +398,35 @@ body::after {
   100% { background-position: 0% 50%; }
 }
 
+.success-badge {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  border: 2px solid var(--green);
+  background: rgba(78, 255, 161, 0.14);
+  color: var(--green);
+  font-size: 2rem;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 28px rgba(78, 255, 161, 0.55), inset 0 0 16px rgba(78, 255, 161, 0.25);
+}
+
+.overlay.active .success-badge {
+  animation: successPop 0.55s cubic-bezier(0.18, 0.89, 0.32, 1.28) both, successGlow 2s ease-in-out 0.55s infinite;
+}
+
+@keyframes successPop {
+  0% { transform: scale(0.35) rotate(-18deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes successGlow {
+  0%, 100% { box-shadow: 0 0 24px rgba(78, 255, 161, 0.45), inset 0 0 14px rgba(78, 255, 161, 0.2); }
+  50% { box-shadow: 0 0 40px rgba(78, 255, 161, 0.85), inset 0 0 22px rgba(78, 255, 161, 0.35); }
+}
+
 .eyebrow {
   font-size: 0.7rem;
   font-weight: 700;
