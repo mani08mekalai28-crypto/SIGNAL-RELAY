@@ -243,6 +243,7 @@
   let beamSegments = [];
   let particles = [];
   let lastRingState = [];
+  let player = { x: 140, y: 310, tx: 140, ty: 310, angle: 0, bob: 0 };
 
   // Canvas scaling transform
   let scale = 1;
@@ -315,6 +316,11 @@
 
     tx = { ...lvl.tx };
     rx = { ...lvl.rx };
+    player.x = tx.x;
+    player.y = tx.y - 54;
+    player.tx = tx.x;
+    player.ty = tx.y - 54;
+    player.angle = 0;
     relays = lvl.relays.map((r) => ({
       x: r.x,
       y: r.y,
@@ -567,6 +573,16 @@
         p.vx *= 0.94;
         p.vy *= 0.94;
       }
+    }
+
+    // Smoothly glide player operator drone toward target position
+    const pdx = player.tx - player.x;
+    const pdy = player.ty - player.y;
+    player.x += pdx * Math.min(1, dt * 8);
+    player.y += pdy * Math.min(1, dt * 8);
+    player.bob = Math.sin(elapsed * 4.2) * 3.5;
+    if (Math.hypot(pdx, pdy) > 3) {
+      player.angle = Math.atan2(pdy, pdx);
     }
 
     if (state !== "playing") {
@@ -957,6 +973,80 @@
     }
   }
 
+  function drawPathways() {
+    ctx.save();
+    // Subtle orbital background rings
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.06)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(VW * 0.5, VH * 0.5, 220, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([8, 12]);
+    ctx.beginPath();
+    ctx.arc(VW * 0.5, VH * 0.5, 310, elapsed * 0.04, elapsed * 0.04 + Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Floating background micro-satellites
+    for (let i = 0; i < 4; i++) {
+      const a = elapsed * 0.14 + i * (Math.PI / 2);
+      const sx = VW * 0.5 + Math.cos(a) * 310;
+      const sy = VH * 0.5 + Math.sin(a) * 310;
+      ctx.fillStyle = "rgba(56, 232, 255, 0.25)";
+      ctx.beginPath();
+      ctx.arc(sx, sy, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Guide pathways connecting TX -> Relays -> RX
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([10, 10]);
+    ctx.beginPath();
+    ctx.moveTo(tx.x, tx.y);
+    for (const r of relays) {
+      ctx.lineTo(r.x, r.y);
+    }
+    ctx.lineTo(rx.x, rx.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  function drawPlayer() {
+    ctx.save();
+    ctx.translate(player.x, player.y + player.bob);
+    ctx.rotate(player.angle);
+
+    // Thruster glow
+    ctx.fillStyle = "rgba(56, 232, 255, 0.55)";
+    ctx.shadowColor = "#38e8ff";
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(-13, 0, 4 + Math.sin(elapsed * 20) * 1.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sleek operator drone hull
+    ctx.fillStyle = "#eaf6ff";
+    ctx.strokeStyle = "#38e8ff";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(14, 0);
+    ctx.lineTo(-9, -8);
+    ctx.lineTo(-5, 0);
+    ctx.lineTo(-9, 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Cockpit visor
+    ctx.fillStyle = "#2563eb";
+    ctx.beginPath();
+    ctx.arc(2, 0, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   function render() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const rect = canvas.getBoundingClientRect();
@@ -967,6 +1057,7 @@
     ctx.scale(scale, scale);
 
     drawGrid();
+    drawPathways();
     drawWalls();
     drawRings();
     drawBeam();
@@ -974,6 +1065,7 @@
     drawTX();
     drawRX();
     drawRelays();
+    drawPlayer();
     drawParticles();
 
     ctx.restore();
@@ -1004,12 +1096,17 @@
     const pt = screenToWorld(e.clientX, e.clientY);
     const idx = findRelayAt(pt.x, pt.y);
     if (idx !== -1) {
+      player.tx = relays[idx].x;
+      player.ty = relays[idx].y - relays[idx].radius - 26;
       const dir = e.button === 2 || e.shiftKey ? -1 : 1;
       relays[idx].targetAngle += dir * STEP_ANGLE;
       moves += 1;
       sfx.rotate();
       spawnParticles(relays[idx].x, relays[idx].y, "#38e8ff", 6, 80);
       updateHUD();
+    } else {
+      player.tx = Math.max(30, Math.min(VW - 30, pt.x));
+      player.ty = Math.max(30, Math.min(VH - 30, pt.y));
     }
   });
 
