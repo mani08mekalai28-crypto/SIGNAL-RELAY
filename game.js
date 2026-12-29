@@ -128,19 +128,25 @@
       jammers: []
     },
     {
-      name: "DOUBLE BOUNCE",
-      timeLimit: 48,
-      tx: { x: 130, y: 170, angle: 0 },
-      rx: { x: 870, y: 450, radius: 34 },
+      name: "CIRCUIT LAB",
+      timeLimit: 55,
+      tx: { x: 120, y: 150, angle: 0 },
+      rx: { x: 880, y: 470, radius: 34 },
       relays: [
-        { x: 500, y: 170, angle: Math.PI },
-        { x: 500, y: 450, angle: -Math.PI / 2 }
+        { x: 420, y: 150, angle: Math.PI },
+        { x: 420, y: 470, angle: -Math.PI / 2 },
+        { x: 700, y: 470, angle: Math.PI / 4 }
       ],
-      rings: [],
+      rings: [
+        { x: 420, y: 310, radius: 28 }
+      ],
       walls: [
-        { x: 260, y: 280, w: 480, h: 28 }
+        { x: 560, y: 100, w: 28, h: 250 },
+        { x: 180, y: 270, w: 140, h: 26 }
       ],
-      jammers: []
+      jammers: [
+        { x: 560, y: 410, r: 21, ax: 490, ay: 390, bx: 640, by: 390, speed: 0.75 }
+      ]
     },
     {
       name: "DATA RING",
