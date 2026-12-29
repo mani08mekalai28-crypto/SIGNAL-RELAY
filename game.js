@@ -323,14 +323,17 @@
     player.tx = tx.x;
     player.ty = tx.y - 54;
     player.angle = 0;
-    relays = lvl.relays.map((r) => ({
+    relays = lvl.relays.map((r, i) => ({
+      id: `R-${String(i + 1).padStart(2, "0")}`,
       x: r.x,
       y: r.y,
       angle: r.angle,
       targetAngle: r.angle,
       radius: 30,
       lit: false,
-      pulse: 0
+      wasLit: false,
+      pulse: 0,
+      activateAnim: 0
     }));
     rings = lvl.rings.map((rg) => ({ ...rg, hit: false }));
     lastRingState = rings.map(() => false);
@@ -535,6 +538,16 @@
       lastRingState[i] = rings[i].hit;
     }
 
+    // Relay station activation transition animation
+    for (const r of relays) {
+      if (r.lit && !r.wasLit) {
+        r.activateAnim = 1;
+        spawnParticles(r.x, r.y, "#38e8ff", 10, 120);
+        sfx.tone(540, 0.08, "sine", 0.05, 720);
+      }
+      r.wasLit = r.lit;
+    }
+
     return { hitRx, hitJammer, allRingsHit: rings.every((r) => r.hit) };
   }
 
@@ -553,6 +566,9 @@
         r.pulse = Math.min(1, r.pulse + dt * 5);
       } else {
         r.pulse = Math.max(0, r.pulse - dt * 5);
+      }
+      if (r.activateAnim > 0) {
+        r.activateAnim = Math.max(0, r.activateAnim - dt * 2.2);
       }
     }
 
@@ -944,17 +960,39 @@
       ctx.save();
       ctx.translate(r.x, r.y);
 
+      // Expanding activation shockwave ring
+      if (r.activateAnim > 0) {
+        const progress = 1 - r.activateAnim;
+        ctx.strokeStyle = `rgba(56, 232, 255, ${r.activateAnim * 0.9})`;
+        ctx.lineWidth = 3 * r.activateAnim + 1;
+        ctx.beginPath();
+        ctx.arc(0, 0, r.radius + progress * 34, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Outer pulsing aura (active vs inactive)
+      const auraAlpha = r.lit ? 0.35 + Math.sin(elapsed * 6 + i) * 0.12 : 0.1;
+      ctx.strokeStyle = r.lit
+        ? `rgba(56, 232, 255, ${auraAlpha})`
+        : `rgba(100, 140, 190, ${auraAlpha})`;
+      ctx.lineWidth = 2;
+      ctx.setLineDash(r.lit ? [6, 4] : [4, 6]);
+      ctx.beginPath();
+      ctx.arc(0, 0, r.radius + 7, r.lit ? elapsed * 1.6 : 0, (r.lit ? elapsed * 1.6 : 0) + Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
       // Base ring
       ctx.fillStyle = r.lit
-        ? "rgba(56, 232, 255, 0.22)"
+        ? "rgba(56, 232, 255, 0.24)"
         : isHover
           ? "rgba(56, 232, 255, 0.14)"
-          : "rgba(18, 30, 52, 0.9)";
-      ctx.strokeStyle = r.lit ? "#38e8ff" : isHover ? "#9aefff" : "rgba(138, 164, 194, 0.65)";
+          : "rgba(12, 24, 46, 0.92)";
+      ctx.strokeStyle = r.lit ? "#38e8ff" : isHover ? "#9aefff" : "rgba(125, 162, 200, 0.58)";
       ctx.lineWidth = r.lit ? 3.5 : 2.5;
       if (r.lit || isHover) {
         ctx.shadowColor = "#38e8ff";
-        ctx.shadowBlur = r.lit ? 18 : 10;
+        ctx.shadowBlur = r.lit ? 22 : 12;
       }
 
       ctx.beginPath();
@@ -977,6 +1015,19 @@
       ctx.beginPath();
       ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
+
+      // Unique identifier badge below each station
+      ctx.save();
+      ctx.font = "800 11px 'Segoe UI', system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillStyle = r.lit ? "#38e8ff" : "#7da2c8";
+      if (r.lit) {
+        ctx.shadowColor = "#38e8ff";
+        ctx.shadowBlur = 8;
+      }
+      ctx.fillText(r.id, r.x, r.y + r.radius + 11);
       ctx.restore();
     }
   }
