@@ -1218,6 +1218,60 @@
     ctx.restore();
   }
 
+  function drawActivatedLinks() {
+    const chain = [{ x: tx.x, y: tx.y }];
+    for (const r of relays) {
+      if (r.lit) {
+        chain.push({ x: r.x, y: r.y });
+      } else {
+        break;
+      }
+    }
+    if (chain.length < 2) return;
+    if (rxCharge > 0 && chain.length - 1 === relays.length) {
+      chain.push({ x: rx.x, y: rx.y });
+    }
+
+    ctx.save();
+    ctx.lineCap = "round";
+    for (let i = 0; i < chain.length - 1; i++) {
+      const a = chain[i];
+      const b = chain[i + 1];
+
+      // Outer blue neon aura
+      ctx.strokeStyle = "rgba(37, 99, 235, 0.32)";
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+
+      // Core glowing cyan conduit
+      ctx.strokeStyle = "rgba(56, 232, 255, 0.85)";
+      ctx.lineWidth = 3.5;
+      ctx.shadowColor = "#38e8ff";
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Animated traveling energy packet orb along the link
+      const t = (elapsed * 1.15 + i * 0.25) % 1;
+      const px = a.x + (b.x - a.x) * t;
+      const py = a.y + (b.y - a.y) * t;
+      ctx.fillStyle = "#eafcff";
+      ctx.shadowColor = "#38e8ff";
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.arc(px, py, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+    ctx.restore();
+  }
+
   function render() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const rect = canvas.getBoundingClientRect();
@@ -1229,6 +1283,7 @@
 
     drawGrid();
     drawPathways();
+    drawActivatedLinks();
     drawWalls();
     drawRings();
     drawBeam();
