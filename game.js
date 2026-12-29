@@ -325,6 +325,7 @@
     player.angle = 0;
     relays = lvl.relays.map((r, i) => ({
       id: `R-${String(i + 1).padStart(2, "0")}`,
+      order: i,
       x: r.x,
       y: r.y,
       angle: r.angle,
@@ -332,6 +333,7 @@
       radius: 30,
       lit: false,
       wasLit: false,
+      wrongHit: false,
       pulse: 0,
       activateAnim: 0
     }));
@@ -357,12 +359,15 @@
     integrityFill.style.width = `${pct}%`;
     integrityFill.classList.toggle("low", pct < 30);
 
+    const activeCount = relays.filter((r) => r.lit).length;
+    const totalRelays = relays.length;
+    const nextRelay = activeCount < totalRelays ? relays[activeCount].id : "RX";
     const ringCount = rings.length;
     const ringHit = rings.filter((r) => r.hit).length;
     objectiveText.textContent =
       ringCount > 0
-        ? `SECTOR ${LEVELS[levelIndex].name} • RINGS ${ringHit}/${ringCount}`
-        : `SECTOR ${LEVELS[levelIndex].name} • ROUTE TX → RX`;
+        ? `SEQ ${activeCount}/${totalRelays} • NEXT: ${nextRelay} • RINGS ${ringHit}/${ringCount}`
+        : `SEQ ${activeCount}/${totalRelays} • NEXT: ${nextRelay}`;
 
     rxChargeText.textContent = `RX LOCK: ${Math.round(rxCharge * 100)}%`;
   }
@@ -430,7 +435,10 @@
 
   function traceBeam() {
     beamSegments = [];
-    for (const r of relays) r.lit = false;
+    for (const r of relays) {
+      r.lit = false;
+      r.wrongHit = false;
+    }
     for (const rg of rings) rg.hit = false;
 
     let ox = tx.x;
@@ -440,6 +448,7 @@
 
     let hitRx = false;
     let hitJammer = false;
+    let expectedOrder = 0;
     let currentRelay = -1;
     const visited = new Set();
 
@@ -509,16 +518,26 @@
       beamSegments.push({ x1: ox, y1: oy, x2: ex, y2: ey, hitType });
 
       if (hitType === "rx") {
-        hitRx = true;
+        // RX only charges once all relay stations have been activated in order
+        if (expectedOrder === relays.length) {
+          hitRx = true;
+        }
         break;
       } else if (hitType === "jammer") {
         hitJammer = true;
         break;
       } else if (hitType === "relay") {
         if (visited.has(hitIdx)) break;
-        visited.add(hitIdx);
         const r = relays[hitIdx];
+        // Enforce strict predefined sequence (R-01 -> R-02 -> ... -> RX)
+        if (r.order !== expectedOrder) {
+          r.wrongHit = true;
+          beamSegments[beamSegments.length - 1].hitType = "jammer";
+          break;
+        }
+        visited.add(hitIdx);
         r.lit = true;
+        expectedOrder += 1;
         currentRelay = hitIdx;
         ox = r.x;
         oy = r.y;
@@ -983,16 +1002,24 @@
       ctx.setLineDash([]);
 
       // Base ring
-      ctx.fillStyle = r.lit
-        ? "rgba(56, 232, 255, 0.24)"
-        : isHover
-          ? "rgba(56, 232, 255, 0.14)"
-          : "rgba(12, 24, 46, 0.92)";
-      ctx.strokeStyle = r.lit ? "#38e8ff" : isHover ? "#9aefff" : "rgba(125, 162, 200, 0.58)";
-      ctx.lineWidth = r.lit ? 3.5 : 2.5;
-      if (r.lit || isHover) {
-        ctx.shadowColor = "#38e8ff";
-        ctx.shadowBlur = r.lit ? 22 : 12;
+      ctx.fillStyle = r.wrongHit
+        ? "rgba(255, 92, 124, 0.24)"
+        : r.lit
+          ? "rgba(56, 232, 255, 0.24)"
+          : isHover
+            ? "rgba(56, 232, 255, 0.14)"
+            : "rgba(12, 24, 46, 0.92)";
+      ctx.strokeStyle = r.wrongHit
+        ? "#ff5c7c"
+        : r.lit
+          ? "#38e8ff"
+          : isHover
+            ? "#9aefff"
+            : "rgba(125, 162, 200, 0.58)";
+      ctx.lineWidth = r.lit || r.wrongHit ? 3.5 : 2.5;
+      if (r.lit || r.wrongHit || isHover) {
+        ctx.shadowColor = r.wrongHit ? "#ff5c7c" : "#38e8ff";
+        ctx.shadowBlur = r.lit || r.wrongHit ? 22 : 12;
       }
 
       ctx.beginPath();
