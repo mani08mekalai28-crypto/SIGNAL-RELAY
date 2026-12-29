@@ -258,6 +258,66 @@ body::after {
   }
 }
 
+.interact-btn {
+  position: absolute;
+  bottom: 22px;
+  right: 18px;
+  padding: 13px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--border-bright);
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.9), rgba(37, 99, 235, 0.9));
+  color: #eaf6ff;
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  z-index: 6;
+  box-shadow: 0 0 22px rgba(56, 232, 255, 0.55);
+  opacity: 0;
+  transform: translateY(10px) scale(0.95);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease, filter 0.12s ease;
+}
+
+.interact-btn.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.interact-btn:hover {
+  filter: brightness(1.12);
+}
+
+.interact-btn:active {
+  transform: scale(0.94);
+}
+
+.feedback-toast {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--cyan);
+  background: rgba(5, 18, 38, 0.9);
+  color: var(--cyan);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  box-shadow: 0 0 20px rgba(56, 232, 255, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 7;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.feedback-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
 .overlay {
   position: absolute;
   inset: 0;

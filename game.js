@@ -46,6 +46,12 @@
   const btnRetry = document.getElementById("btn-retry");
   const btnReset = document.getElementById("btn-reset");
   const btnMute = document.getElementById("btn-mute");
+  const btnInteract = document.getElementById("btn-interact");
+  const interactLabel = document.getElementById("interact-label");
+  const feedbackToast = document.getElementById("feedback-toast");
+  let nearbyRelay = -1;
+  let toastTimer = null;
+  const INTERACT_RANGE = 95;
 
   // Simple Web Audio synth
   class SoundFX {
@@ -272,6 +278,50 @@
     };
   }
 
+  function showToast(msg) {
+    if (!feedbackToast) return;
+    feedbackToast.textContent = msg;
+    feedbackToast.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => feedbackToast.classList.remove("show"), 1100);
+  }
+
+  function findNearbyRelay() {
+    let best = -1;
+    let bestDist = INTERACT_RANGE;
+    for (let i = 0; i < relays.length; i++) {
+      const d = Math.hypot(player.x - relays[i].x, player.y - relays[i].y);
+      if (d < bestDist) {
+        bestDist = d;
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  function interactWithRelay(idx, dir = 1) {
+    if (idx < 0 || idx >= relays.length) return;
+    const r = relays[idx];
+    r.targetAngle += dir * STEP_ANGLE;
+    r.activateAnim = 0.85;
+    moves += 1;
+    sfx.rotate();
+    spawnParticles(r.x, r.y, "#38e8ff", 8, 95);
+    showToast(`${r.id} ROTATED`);
+    // Update proximity interaction button
+    nearbyRelay = findNearbyRelay();
+    if (btnInteract) {
+      if (nearbyRelay !== -1) {
+        interactLabel.textContent = relays[nearbyRelay].id;
+        btnInteract.classList.add("visible");
+      } else {
+        btnInteract.classList.remove("visible");
+      }
+    }
+
+    updateHUD();
+  }
+
   function showOverlay(which) {
     overlayStart.classList.toggle("active", which === "start");
     overlayInstructions.classList.toggle("active", which === "instructions");
@@ -346,6 +396,17 @@
       x: j.x,
       y: j.y
     }));
+
+    // Update proximity interaction button
+    nearbyRelay = findNearbyRelay();
+    if (btnInteract) {
+      if (nearbyRelay !== -1) {
+        interactLabel.textContent = relays[nearbyRelay].id;
+        btnInteract.classList.add("visible");
+      } else {
+        btnInteract.classList.remove("visible");
+      }
+    }
 
     updateHUD();
   }
@@ -704,6 +765,17 @@
       endSectors.textContent = `${levelIndex}/${LEVELS.length}`;
       endScore.textContent = Math.round(score);
       showOverlay("end");
+    }
+
+    // Update proximity interaction button
+    nearbyRelay = findNearbyRelay();
+    if (btnInteract) {
+      if (nearbyRelay !== -1) {
+        interactLabel.textContent = relays[nearbyRelay].id;
+        btnInteract.classList.add("visible");
+      } else {
+        btnInteract.classList.remove("visible");
+      }
     }
 
     updateHUD();
@@ -1202,7 +1274,18 @@
       moves += 1;
       sfx.rotate();
       spawnParticles(relays[idx].x, relays[idx].y, "#38e8ff", 6, 80);
-      updateHUD();
+      // Update proximity interaction button
+    nearbyRelay = findNearbyRelay();
+    if (btnInteract) {
+      if (nearbyRelay !== -1) {
+        interactLabel.textContent = relays[nearbyRelay].id;
+        btnInteract.classList.add("visible");
+      } else {
+        btnInteract.classList.remove("visible");
+      }
+    }
+
+    updateHUD();
     } else {
       player.tx = Math.max(30, Math.min(VW - 30, pt.x));
       player.ty = Math.max(30, Math.min(VH - 30, pt.y));
@@ -1281,6 +1364,15 @@
     syncMuteUI();
   });
 
+  if (btnInteract) {
+    btnInteract.addEventListener("click", () => {
+      sfx.unlock();
+      if (state === "playing" && nearbyRelay !== -1) {
+        interactWithRelay(nearbyRelay, 1);
+      }
+    });
+  }
+
   function setDirectionKey(e, isDown) {
     const k = e.key.toLowerCase();
     if (k === "arrowup" || k === "w") { input.up = isDown; return true; }
@@ -1296,7 +1388,9 @@
       return;
     }
     const key = e.key.toLowerCase();
-    if (key === "r" && state === "playing") {
+    if ((key === "e" || key === "f") && state === "playing" && nearbyRelay !== -1) {
+      interactWithRelay(nearbyRelay, 1);
+    } else if (key === "r" && state === "playing") {
       loadLevel(levelIndex);
     } else if (key === "m") {
       sfx.muted = !sfx.muted;
