@@ -117,7 +117,7 @@
   const LEVELS = [
     {
       name: "UPLINK",
-      timeLimit: 40,
+      timeLimit: 0, // Untimed training bay — no countdown pressure
       tx: { x: 140, y: 310, angle: 0 },
       rx: { x: 860, y: 310, radius: 34 },
       relays: [
@@ -422,9 +422,10 @@
     hudScore.textContent = Math.round(score);
     hudMoves.textContent = moves;
 
-    const pct = Math.max(0, Math.min(100, (timeLeft / timeLimit) * 100));
+    const pct =
+      timeLimit > 0 ? Math.max(0, Math.min(100, (timeLeft / timeLimit) * 100)) : 100;
     integrityFill.style.width = `${pct}%`;
-    integrityFill.classList.toggle("low", pct < 30);
+    integrityFill.classList.toggle("low", timeLimit > 0 && pct < 30);
 
     const activeCount = relays.filter((r) => r.lit).length;
     const totalRelays = relays.length;
@@ -713,8 +714,10 @@
       return;
     }
 
-    // Integrity timer
-    timeLeft = Math.max(0, timeLeft - dt);
+    // Integrity timer (disabled in untimed training levels where timeLimit === 0)
+    if (timeLimit > 0) {
+      timeLeft = Math.max(0, timeLeft - dt);
+    }
     if (jammerCooldown > 0) jammerCooldown -= dt;
 
     const result = traceBeam();
@@ -761,7 +764,7 @@
       rxCharge = Math.max(0, rxCharge - dt * 0.9);
     }
 
-    if (timeLeft <= 0 && state === "playing") {
+    if (timeLimit > 0 && timeLeft <= 0 && state === "playing") {
       state = "gameover";
       sfx.fail();
       endEyebrow.textContent = "SIGNAL LOST";
