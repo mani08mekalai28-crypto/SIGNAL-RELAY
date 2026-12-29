@@ -41,6 +41,14 @@
     <main id="stage">
       <canvas id="game-canvas" aria-label="G0646 Signal Relay game board"></canvas>
 
+      <!-- Mobile Touch D-Pad -->
+      <div id="touch-controls" class="touch-controls" aria-label="Directional movement controls">
+        <button id="dpad-up" class="dpad-btn dpad-up" data-dir="up" type="button" aria-label="Move up">▲</button>
+        <button id="dpad-left" class="dpad-btn dpad-left" data-dir="left" type="button" aria-label="Move left">◀</button>
+        <button id="dpad-down" class="dpad-btn dpad-down" data-dir="down" type="button" aria-label="Move down">▼</button>
+        <button id="dpad-right" class="dpad-btn dpad-right" data-dir="right" type="button" aria-label="Move right">▶</button>
+      </div>
+
       <!-- Main Menu Overlay -->
       <section id="overlay-start" class="overlay active">
         <div class="panel menu-panel">

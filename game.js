@@ -243,7 +243,9 @@
   let beamSegments = [];
   let particles = [];
   let lastRingState = [];
-  let player = { x: 140, y: 310, tx: 140, ty: 310, angle: 0, bob: 0 };
+  let player = { x: 140, y: 310, tx: 140, ty: 310, vx: 0, vy: 0, angle: 0, bob: 0, manual: false };
+  const input = { up: false, down: false, left: false, right: false };
+  const PLAYER_SPEED = 290;
 
   // Canvas scaling transform
   let scale = 1;
@@ -575,15 +577,34 @@
       }
     }
 
-    // Smoothly glide player operator drone toward target position
-    const pdx = player.tx - player.x;
-    const pdy = player.ty - player.y;
-    player.x += pdx * Math.min(1, dt * 8);
-    player.y += pdy * Math.min(1, dt * 8);
-    player.bob = Math.sin(elapsed * 4.2) * 3.5;
-    if (Math.hypot(pdx, pdy) > 3) {
-      player.angle = Math.atan2(pdy, pdx);
+    // Smooth player operator drone movement (WASD / Arrow keys / Touch D-Pad + click-to-glide)
+    const ix = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+    const iy = (input.down ? 1 : 0) - (input.up ? 1 : 0);
+
+    if (state === "playing" && (ix !== 0 || iy !== 0)) {
+      const len = Math.hypot(ix, iy);
+      const targetVx = (ix / len) * PLAYER_SPEED;
+      const targetVy = (iy / len) * PLAYER_SPEED;
+      player.vx += (targetVx - player.vx) * Math.min(1, dt * 14);
+      player.vy += (targetVy - player.vy) * Math.min(1, dt * 14);
+      player.x = Math.max(28, Math.min(VW - 28, player.x + player.vx * dt));
+      player.y = Math.max(28, Math.min(VH - 28, player.y + player.vy * dt));
+      player.tx = player.x;
+      player.ty = player.y;
+      player.angle = Math.atan2(player.vy, player.vx);
+      player.manual = true;
+    } else {
+      player.vx *= Math.pow(0.05, dt);
+      player.vy *= Math.pow(0.05, dt);
+      const pdx = player.tx - player.x;
+      const pdy = player.ty - player.y;
+      player.x += pdx * Math.min(1, dt * 8);
+      player.y += pdy * Math.min(1, dt * 8);
+      if (Math.hypot(pdx, pdy) > 3) {
+        player.angle = Math.atan2(pdy, pdx);
+      }
     }
+    player.bob = Math.sin(elapsed * 4.2) * 3.5;
 
     if (state !== "playing") {
       traceBeam();
@@ -1182,7 +1203,20 @@
     syncMuteUI();
   });
 
+  function setDirectionKey(e, isDown) {
+    const k = e.key.toLowerCase();
+    if (k === "arrowup" || k === "w") { input.up = isDown; return true; }
+    if (k === "arrowdown" || k === "s") { input.down = isDown; return true; }
+    if (k === "arrowleft" || k === "a") { input.left = isDown; return true; }
+    if (k === "arrowright" || k === "d") { input.right = isDown; return true; }
+    return false;
+  }
+
   window.addEventListener("keydown", (e) => {
+    if (setDirectionKey(e, true)) {
+      if (state === "playing") e.preventDefault();
+      return;
+    }
     const key = e.key.toLowerCase();
     if (key === "r" && state === "playing") {
       loadLevel(levelIndex);
@@ -1194,6 +1228,31 @@
       else if (state === "clear") btnNext.click();
       else if (state === "gameover" || state === "victory") btnRetry.click();
     }
+  });
+
+  window.addEventListener("keyup", (e) => {
+    setDirectionKey(e, false);
+  });
+
+  // Mobile D-pad touch/pointer controls
+  document.querySelectorAll(".dpad-btn").forEach((btn) => {
+    const dir = btn.dataset.dir;
+    const press = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      sfx.unlock();
+      input[dir] = true;
+      btn.classList.add("pressed");
+    };
+    const release = (e) => {
+      e.preventDefault();
+      input[dir] = false;
+      btn.classList.remove("pressed");
+    };
+    btn.addEventListener("pointerdown", press);
+    btn.addEventListener("pointerup", release);
+    btn.addEventListener("pointercancel", release);
+    btn.addEventListener("pointerleave", release);
   });
 
   window.addEventListener("resize", resize);

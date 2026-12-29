@@ -207,6 +207,57 @@ body::after {
   cursor: pointer;
 }
 
+.touch-controls {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  width: 132px;
+  height: 132px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 4px;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.dpad-btn {
+  pointer-events: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(6, 18, 40, 0.72);
+  color: var(--cyan);
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 0 12px rgba(56, 232, 255, 0.16);
+  touch-action: none;
+  transition: transform 0.08s ease, background 0.1s ease, border-color 0.1s ease;
+}
+
+.dpad-btn:active,
+.dpad-btn.pressed {
+  background: rgba(56, 232, 255, 0.28);
+  border-color: var(--cyan);
+  transform: scale(0.92);
+}
+
+.dpad-up { grid-column: 2; grid-row: 1; }
+.dpad-left { grid-column: 1; grid-row: 2; }
+.dpad-down { grid-column: 2; grid-row: 3; }
+.dpad-right { grid-column: 3; grid-row: 2; }
+
+@media (min-width: 900px) and (pointer: fine) {
+  .touch-controls {
+    opacity: 0.55;
+    transform: scale(0.9);
+    transform-origin: bottom left;
+  }
+}
+
 .overlay {
   position: absolute;
   inset: 0;
