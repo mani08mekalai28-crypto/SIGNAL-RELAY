@@ -368,10 +368,16 @@
 
     tx = { ...lvl.tx };
     rx = { ...lvl.rx };
-    player.x = tx.x;
-    player.y = tx.y - 54;
-    player.tx = tx.x;
-    player.ty = tx.y - 54;
+    if (idx === 0) {
+      // Place player near R-01 in Level 1 training bay so controls are immediately clear
+      player.x = lvl.relays[0].x - 75;
+      player.y = lvl.relays[0].y;
+    } else {
+      player.x = tx.x;
+      player.y = tx.y - 54;
+    }
+    player.tx = player.x;
+    player.ty = player.y;
     player.angle = 0;
     relays = lvl.relays.map((r, i) => ({
       id: `R-${String(i + 1).padStart(2, "0")}`,
@@ -1144,6 +1150,50 @@
     }
   }
 
+  function drawControlRoomBg() {
+    if (levelIndex !== 0) return;
+    ctx.save();
+
+    // Control room metallic floor panels
+    ctx.fillStyle = "rgba(10, 26, 52, 0.36)";
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
+    ctx.lineWidth = 1.5;
+    for (let x = 60; x < VW - 60; x += 120) {
+      ctx.beginPath();
+      ctx.roundRect(x, 150, 104, VH - 230, 10);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Server racks / wall consoles along top edge
+    for (let x = 80; x < VW - 120; x += 180) {
+      ctx.fillStyle = "rgba(6, 18, 38, 0.85)";
+      ctx.strokeStyle = "rgba(56, 232, 255, 0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(x, 28, 130, 52, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Blinking status LEDs
+      for (let i = 0; i < 4; i++) {
+        const blink = Math.sin(elapsed * 3.5 + x * 0.05 + i * 1.3) > 0;
+        ctx.fillStyle = blink ? "#38e8ff" : "rgba(56, 232, 255, 0.2)";
+        ctx.beginPath();
+        ctx.arc(x + 22 + i * 24, 54, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Training bay floor stencil
+    ctx.fillStyle = "rgba(56, 232, 255, 0.14)";
+    ctx.font = "800 18px 'Segoe UI', system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("TRAINING BAY 01 // SIGNAL CONTROL ROOM", VW * 0.5, VH - 48);
+
+    ctx.restore();
+  }
+
   function drawPathways() {
     ctx.save();
     // Subtle orbital background rings
@@ -1282,6 +1332,7 @@
     ctx.scale(scale, scale);
 
     drawGrid();
+    drawControlRoomBg();
     drawPathways();
     drawActivatedLinks();
     drawWalls();
