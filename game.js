@@ -129,7 +129,7 @@
     },
     {
       name: "CIRCUIT LAB",
-      timeLimit: 55,
+      timeLimit: 38,
       tx: { x: 120, y: 150, angle: 0 },
       rx: { x: 880, y: 470, radius: 34 },
       relays: [
@@ -438,10 +438,11 @@
     const nextRelay = activeCount < totalRelays ? relays[activeCount].id : "RX";
     const ringCount = rings.length;
     const ringHit = rings.filter((r) => r.hit).length;
+    const timeLabel = timeLimit > 0 ? `TIME ${Math.ceil(timeLeft)}s • ` : "";
     objectiveText.textContent =
       ringCount > 0
-        ? `SEQ ${activeCount}/${totalRelays} • NEXT: ${nextRelay} • RINGS ${ringHit}/${ringCount}`
-        : `SEQ ${activeCount}/${totalRelays} • NEXT: ${nextRelay}`;
+        ? `${timeLabel}SEQ ${activeCount}/${totalRelays} • NEXT: ${nextRelay} • RINGS ${ringHit}/${ringCount}`
+        : `${timeLabel}SEQ ${activeCount}/${totalRelays} • NEXT: ${nextRelay}`;
 
     rxChargeText.textContent = `RX LOCK: ${Math.round(rxCharge * 100)}%`;
   }
